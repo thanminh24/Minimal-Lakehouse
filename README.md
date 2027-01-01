@@ -1,18 +1,36 @@
 # Minimal Lakehouse
 
-A small data lakehouse that runs on one computer with Docker. Files live in
-MinIO, tables are Apache Iceberg, Lakekeeper keeps the list of tables, Trino
-answers SQL, and MLflow tracks experiments.
+A small data lakehouse that runs on one computer with Docker. Files live in MinIO, tables are Apache Iceberg, Lakekeeper keeps the list of tables, Trino answers SQL, and MLflow tracks experiments.
 
-```
- SQL ──> Trino (coordinator + worker) ──> Lakekeeper (table catalog)
-                    │                          │
-                    └──> MinIO (files)         └── Postgres ── MLflow
-```
+![Trino asks Lakekeeper for the tables and reads the files in MinIO; Postgres keeps the records](figures/overview.png)
 
-## Run
+## 1. Install
 
 Needed: Docker with Compose v2, Make, and Maven.
+
+```bash
+git clone https://github.com/thanminh24/Minimal-Lakehouse.git
+cd Minimal-Lakehouse
+```
+
+## 2. Settings
+
+Every address, name and password that pointed at a real system is replaced.
+`192.0.2.x` addresses are reserved for examples and lead nowhere. Look for
+`change-me`, `192.0.2.`, `app_db` and `example.com`.
+
+| What | Where |
+| --- | --- |
+| MinIO login and public address | `lakehouse/docker-compose.yaml` |
+| Databases Trino may read | one file each in `lakehouse/conf/trino/catalog/` |
+| Lakekeeper and MinIO address for Trino | `lakehouse/conf/trino/catalog/lakekeeper.properties` |
+| Trino sign-in with OAuth2 | `lakehouse/conf/trino/config.properties` |
+| Hive metastore database | `lakehouse/conf/hive-site.xml` |
+| Source database and Kafka for the sample jobs | inside the files in `lakehouse/runfile/` |
+
+Delete the catalog files you do not use. Trino loads every file in that folder.
+
+## 3. Run
 
 ```bash
 make up      # downloads the Java libraries, then starts both parts
@@ -44,31 +62,14 @@ docker compose -f lakekeeper/docker-compose/docker-compose.yaml exec -T db \
   psql -U postgres < lakekeeper/docker-compose/db-init/10-mlflow.sql
 ```
 
-## Set your own values first
+## 4. Code layout
 
-Every address, name and password that pointed at a real system is replaced.
-`192.0.2.x` addresses are reserved for examples and lead nowhere. Look for
-`change-me`, `192.0.2.`, `app_db` and `example.com`.
-
-| What | Where |
-| --- | --- |
-| MinIO login and public address | `lakehouse/docker-compose.yaml` |
-| Databases Trino may read | one file each in `lakehouse/conf/trino/catalog/` |
-| Lakekeeper and MinIO address for Trino | `lakehouse/conf/trino/catalog/lakekeeper.properties` |
-| Trino sign-in with OAuth2 | `lakehouse/conf/trino/config.properties` |
-| Hive metastore database | `lakehouse/conf/hive-site.xml` |
-| Source database and Kafka for the sample jobs | inside the files in `lakehouse/runfile/` |
-
-Delete the catalog files you do not use. Trino loads every file in that folder.
-
-## What is where
-
-| Folder | Content |
-| --- | --- |
-| `lakehouse/conf/` | Settings for Trino, Spark, Hive and others |
-| `lakehouse/runfile/` | Sample Spark jobs: Kafka changes to Iceberg, Hive to SQL Server |
-| `lakehouse/opa-policies/` | Example access rules for Trino |
-| `lakekeeper/docker-compose/` | Start files from the Lakekeeper project |
+```text
+lakehouse/conf/              settings for Trino, Spark, Hive and others
+lakehouse/runfile/           sample Spark jobs: Kafka changes to Iceberg, Hive to SQL Server
+lakehouse/opa-policies/      example access rules for Trino
+lakekeeper/docker-compose/   start files from the Lakekeeper project
+```
 
 ## Known limits
 
@@ -84,3 +85,7 @@ Delete the catalog files you do not use. Trino loads every file in that folder.
 by Vakamo Inc., Apache License 2.0. Only its start files are kept here. They run
 the published Lakekeeper image, and a script that creates the MLflow database
 was added.
+
+## License
+
+[MIT](LICENSE) for everything except `lakekeeper/`, which keeps its own license.
