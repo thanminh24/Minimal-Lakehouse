@@ -1,0 +1,140 @@
+<configuration>
+  <!-- PostgreSQL configuration for metastore -->
+  <property>
+    <name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:postgresql://postgres:5432/metastore?currentSchema=public</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionDriverName</name>
+    <value>org.postgresql.Driver</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionUserName</name>
+    <value>hive</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionPassword</name>
+    <value>change-me-password</value>
+  </property>
+  <property>
+    <name>hive.metastore.db.type</name>
+    <value>POSTGRES</value>
+  </property>
+
+  <!-- Metastore Thrift settings -->
+  <property>
+    <name>hive.metastore.uris</name>
+    <value>thrift://hive-metastore:9083</value>
+  </property>
+  <property>
+    <name>hive.metastore.thrift.bind.host</name>
+    <value>0.0.0.0</value>
+  </property>
+
+  <!-- Warehouse and scratch directory (S3) -->
+  <property>
+    <name>hive.metastore.warehouse.dir</name>
+    <value>s3a://iceberg-bucket/warehouse</value>
+  </property>
+  <property>
+    <name>hive.exec.scratchdir</name>
+    <value>s3a://iceberg-bucket/tmp/hive</value>
+    <description>Scratch space for Hive jobs</description>
+  </property>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>s3a://iceberg-bucket/</value>
+    <description>Default filesystem for Hive</description>
+  </property>
+
+  <!-- Iceberg catalog configuration -->
+  <property>
+    <name>hive.catalog.iceberg</name>
+    <value>org.apache.iceberg.hive.HiveCatalog</value>
+  </property>
+  <property>
+    <name>hive.metastore.catalog.default</name>
+    <value>iceberg</value>
+  </property>
+  <property>
+    <name>iceberg.catalog.default.type</name>
+    <value>hive</value>
+  </property>
+
+  <!-- Schema verification -->
+  <property>
+    <name>hive.metastore.schema.verification</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>datanucleus.schema.autoCreateAll</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>datanucleus.schema.autoCreateTables</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>datanucleus.schema.validateTables</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>datanucleus.fixedDatastore</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>datanucleus.connectionPool.maxPoolSize</name>
+    <value>10</value>
+  </property>
+
+  <!-- HiveServer2 settings -->
+  <property>
+    <name>hive.server2.thrift.bind.host</name>
+    <value>0.0.0.0</value>
+    <description>Bind to all interfaces for internal and external access</description>
+  </property>
+  <property>
+    <name>hive.server2.thrift.port</name>
+    <value>10000</value>
+  </property>
+  <property>
+    <name>hive.server2.authentication</name>
+    <value>NOSASL</value>
+    <description>Disable SASL for simpler connectivity</description>
+  </property>
+
+  <!-- S3 configuration for MinIO -->
+  <property>
+    <name>fs.s3a.endpoint</name>
+    <value>http://minio:9000</value>
+  </property>
+  <property>
+    <name>fs.s3a.access.key</name>
+    <value>minioadmin</value>
+  </property>
+  <property>
+    <name>fs.s3a.secret.key</name>
+    <value>minioadmin123</value>
+  </property>
+  <property>
+    <name>fs.s3a.path.style.access</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>fs.s3a.connection.ssl.enabled</name>
+    <value>false</value>
+    <description>Disable SSL for MinIO</description>
+  </property>
+
+  <!-- Additional stability settings -->
+  <property>
+    <name>hive.metastore.connect.retries</name>
+    <value>5</value>
+    <description>Retry connecting to metastore</description>
+  </property>
+  <property>
+    <name>hive.metastore.client.connect.retry.delay</name>
+    <value>1s</value>
+    <description>Delay between retries</description>
+  </property>
+</configuration>

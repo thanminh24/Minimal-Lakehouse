@@ -1,0 +1,19 @@
+{
+  "name": "jdbc-sink-product-manager",
+  "config": {
+    "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "sqlserver.product.manager.dbo.customers",
+
+    "connection.url": "jdbc:hive2://hive-server:10000/app_db",
+    "connection.username": "hive",
+    "connection.password": "change-me-password",
+
+    "collection.name.format": "customers",
+    "auto.create": "true",
+    "insert.mode": "upsert",
+
+    "primary.key.mode": "record_key",
+    "primary.key.fields": "id"
+  }
+}

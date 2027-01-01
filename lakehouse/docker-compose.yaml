@@ -1,0 +1,137 @@
+services:
+
+  # hive-metastore removed as part of simplification
+
+  trino-coordinator:
+    image: trinodb/trino:475
+    container_name: trino-coordinator
+    depends_on:
+      - minio
+    ports:
+      - "8089:8080"
+    networks:
+      - datalake_net
+      - shared_datalake_net
+    volumes:
+      - ./conf/trino/config.properties:/etc/trino/config.properties
+      - ./conf/trino/openlineage-event-listener.properties:/etc/trino/openlineage-event-listener.properties
+      - ./conf/trino/user-mapping.json:/etc/trino/user-mapping.json
+      - ./conf/trino/catalog:/etc/trino/catalog
+      - ./conf/core-site.xml:/etc/trino/core-site.xml
+      - ./libs/hadoop-aws-3.3.2.jar:/usr/lib/trino/plugin/hive/hadoop-aws-3.3.2.jar
+      - ./libs/aws-java-sdk-bundle-1.12.261.jar:/usr/lib/trino/plugin/hive/aws-java-sdk-bundle-1.12.261.jar
+      - ./libs/hadoop-aws-3.3.2.jar:/usr/lib/trino/plugin/iceberg/hadoop-aws-3.3.2.jar
+      - ./libs/aws-java-sdk-bundle-1.12.261.jar:/usr/lib/trino/plugin/iceberg/aws-java-sdk-bundle-1.12.261.jar
+      - ./libs/ojdbc8-21.5.0.0.jar:/usr/lib/trino/plugin/oracle/ojdbc8-21.5.0.0.jar
+    environment:
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin123
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/info"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+        reservations:
+          cpus: "1"
+          memory: 2G
+    restart: unless-stopped
+
+  trino-worker:
+    image: trinodb/trino:475
+    container_name: trino-worker
+    depends_on:
+      trino-coordinator:
+        condition: service_healthy
+    networks:
+      - datalake_net
+    volumes:
+      - ./conf/trino/worker.properties:/etc/trino/config.properties
+      - ./conf/trino/openlineage-event-listener.properties:/etc/trino/openlineage-event-listener.properties
+      - ./conf/trino/catalog:/etc/trino/catalog
+      - ./conf/core-site.xml:/etc/trino/core-site.xml
+      - ./libs/hadoop-aws-3.3.2.jar:/usr/lib/trino/plugin/hive/hadoop-aws-3.3.2.jar
+      - ./libs/aws-java-sdk-bundle-1.12.261.jar:/usr/lib/trino/plugin/hive/aws-java-sdk-bundle-1.12.261.jar
+      - ./libs/hadoop-aws-3.3.2.jar:/usr/lib/trino/plugin/iceberg/hadoop-aws-3.3.2.jar
+      - ./libs/aws-java-sdk-bundle-1.12.261.jar:/usr/lib/trino/plugin/iceberg/aws-java-sdk-bundle-1.12.261.jar
+      - ./libs/ojdbc8-21.5.0.0.jar:/usr/lib/trino/plugin/oracle/ojdbc8-21.5.0.0.jar  # Oracle JDBC driver for Trino
+    environment:
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin123
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+        reservations:
+          cpus: "1"
+          memory: 2G
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - datalake_net
+    volumes:
+      - minio_data:/data
+      - ./minio-init.sh:/minio-init.sh
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"
+      MINIO_API_CORS_ALLOW_METHODS: "GET,POST,PUT,DELETE,HEAD"
+      MINIO_API_CORS_ALLOW_HEADERS: "Authorization,Content-Type,x-amz-content-sha256,x-amz-date,x-amz-user-agent"
+      MINIO_API_CORS_EXPOSE_HEADERS: "ETag"
+      MINIO_API_CORS_MAX_AGE: "3600"
+      MINIO_BROWSER_REDIRECT_URL: "https://lakehouse.example.com"
+    command: server /data --console-address ":9001"
+    entrypoint: ["/bin/sh", "-c", "/minio-init.sh"]
+    restart: unless-stopped
+    
+  # lakekeeper service removed from lakehouse; managed separately
+
+  # hiveserver2 removed as part of simplification
+
+  mlflow:
+    build:
+      context: ./mlflow/mlflow
+    container_name: mlflow-tracking
+    depends_on:
+      - minio
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin123
+      AWS_DEFAULT_REGION: us-east-1
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql+psycopg2://mlflow:mlflow@host.docker.internal:5432/mlflow
+      --serve-artifacts
+      --artifacts-destination s3://mlflow-bucket
+    ports:
+      - "5000:5000"
+    networks:
+      - datalake_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+networks:
+  datalake_net:
+    name: datalake_net
+  shared_datalake_net:
+    name: shared_sdatalake_net
+
+volumes:
+  minio_data:
+  # removed unused volumes

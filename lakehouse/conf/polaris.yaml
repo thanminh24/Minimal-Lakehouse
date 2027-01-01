@@ -1,0 +1,16 @@
+server:
+  port: 8181
+
+catalogs:
+  - name: trino_polaris
+    warehouse: s3://polaris-bucket/
+    object_store:
+      type: s3
+      s3:
+        endpoint: http://minio:9000
+        access_key_id: minioadmin
+        secret_access_key: minioadmin123
+        region: us-east-1
+        path_style_access: true
+logging:
+  level: DEBUG

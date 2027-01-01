@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {
+      "subject": "shared-user",
+      "user": "trino-user"
+    }
+  ]
+}

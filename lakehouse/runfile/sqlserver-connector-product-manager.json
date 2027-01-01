@@ -1,0 +1,20 @@
+{
+    "name": "sqlserver-product-manager-connector",
+    "config": {
+        "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+        "tasks.max": "1",
+        "database.hostname": "sqlserver",
+        "database.port": "1433",
+        "database.user": "sa",
+        "database.password": "change-me-password",
+        "database.names": "app_db",
+        "database.server.name": "customers",
+        "table.include.list": "dbo.customers",
+        "database.history.kafka.bootstrap.servers": "kafka:9092",
+        "database.history.kafka.topic": "dbhistory.sqlserver.product.manager",
+        "topic.prefix": "sqlserver.product.manager",
+        "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+        "schema.history.internal.kafka.topic": "schema-changes.sqlserver.product.manager",
+        "database.encrypt": "false"
+    }
+}
