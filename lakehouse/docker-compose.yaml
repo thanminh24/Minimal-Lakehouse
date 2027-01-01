@@ -102,7 +102,7 @@ services:
 
   mlflow:
     build:
-      context: ./mlflow/mlflow
+      context: ./mlflow
     container_name: mlflow-tracking
     depends_on:
       - minio

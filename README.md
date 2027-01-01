@@ -26,7 +26,7 @@ Every address, name and password that pointed at a real system is replaced.
 | Lakekeeper and MinIO address for Trino | `lakehouse/conf/trino/catalog/lakekeeper.properties` |
 | Trino sign-in with OAuth2 | `lakehouse/conf/trino/config.properties` |
 | Hive metastore database | `lakehouse/conf/hive-site.xml` |
-| Source database and Kafka for the sample jobs | inside the files in `lakehouse/runfile/` |
+| Source database and Kafka for the sample jobs | inside the files in `lakehouse/jobs/` |
 
 Delete the catalog files you do not use. Trino loads every file in that folder.
 
@@ -66,17 +66,28 @@ docker compose -f lakekeeper/docker-compose/docker-compose.yaml exec -T db \
 
 ```text
 lakehouse/conf/              settings for Trino, Spark, Hive and others
-lakehouse/runfile/           sample Spark jobs: Kafka changes to Iceberg, Hive to SQL Server
-lakehouse/opa-policies/      example access rules for Trino
+lakehouse/mlflow/            image for the experiment tracker
+lakehouse/jobs/              sample Spark jobs, listed below
+lakehouse/opa/               example access rules for Trino, not switched on
 lakekeeper/docker-compose/   start files from the Lakekeeper project
 ```
+
+| Job in `lakehouse/jobs/` | What it does |
+| --- | --- |
+| `cdc_to_iceberg.py` | Reads database changes from Kafka and writes them to Iceberg tables |
+| `sql_console.py` | Web page that sends SQL to SQL Server or Trino |
+| `upload_page.py` | Web page to preview a file and save it as a table |
+| `upload_api.py` | Smaller upload service, used by the two scripts below |
+| `upload_folder.py`, `delete_tables.py` | Load or remove a whole folder of CSV files |
+| `iceberg_to_sqlserver.py` | Copies a few Iceberg tables to SQL Server |
+| `connectors/` | Kafka Connect settings for the sources and the Hive sink |
 
 ## Known limits
 
 - This is a learning setup from October 2025. It was not started again when the
   repo was cleaned for publishing; only the Compose files were checked.
-- Several files in `lakehouse/runfile/` are experiments, and `test_version*`
-  are older tries of the same job.
+- The sample jobs need a Hive metastore, Kafka and SQL Server of your own. The
+  Compose files do not start them.
 - Passwords are simple local defaults. Change them before any other use.
 
 ## Credit
